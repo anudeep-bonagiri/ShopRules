@@ -6,13 +6,13 @@ import { getAccountByToken, getOrCreateAccount, type AccountRow } from "./db";
 // carries the sr_account cookie set by the middleware.
 
 export async function currentAccount(): Promise<AccountRow> {
-  const token = headers().get("x-sr-token");
+  const token = (await headers()).get("x-sr-token");
   if (token) {
     const acct = await getAccountByToken(token.trim());
     if (!acct) throw new ApiError(401, "Unknown account token. Copy it from the Settings page.");
     return acct;
   }
-  const id = cookies().get("sr_account")?.value;
+  const id = (await cookies()).get("sr_account")?.value;
   if (!id) throw new ApiError(401, "No workspace cookie. Open the app in a browser first.");
   return getOrCreateAccount(id);
 }

@@ -6,10 +6,11 @@ export const dynamic = "force-dynamic";
 const CADENCES = new Set([24, 72, 168]);
 
 // Pause or resume a rule, or change how often it runs (24, 72, or 168 hours).
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const rule = (await listRulesForAccount(account.id)).find((r) => r.id === params.id);
+    const { id } = await params;
+    const rule = (await listRulesForAccount(account.id)).find((r) => r.id === id);
     if (!rule) throw new ApiError(404, "Rule not found");
     const body = await readJson<{ paused?: unknown; cadence_hours?: unknown }>(req);
     const patch: { paused?: boolean; cadence_hours?: number } = {};

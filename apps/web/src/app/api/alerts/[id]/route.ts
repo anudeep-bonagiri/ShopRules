@@ -7,10 +7,10 @@ import { observePrice } from "@/lib/prices";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const alert = await getAlert(account.id, params.id);
+    const alert = await getAlert(account.id, (await params).id);
     if (!alert) throw new ApiError(404, "Alert not found");
     const product = await getProduct(account.id, alert.product_id);
     const rules = product ? await listRules(product.id, account.id) : [];
@@ -21,10 +21,10 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   }
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const alert = await getAlert(account.id, params.id);
+    const alert = await getAlert(account.id, (await params).id);
     if (!alert) throw new ApiError(404, "Alert not found");
     const body = await readJson<{ status?: string; reason?: string; also_dismiss?: unknown }>(req);
     const status = body.status;

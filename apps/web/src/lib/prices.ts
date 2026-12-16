@@ -4,6 +4,7 @@
 // past the seller's threshold raises a price_change alert whose numbers come
 // from pricing.ts with a zero cost change.
 
+import { fetchPublic } from "./safe-fetch";
 import { insertAlert, insertPrice, listPrices, listProducts, touchProduct, type AccountRow, type AlertRow, type ProductRow } from "./db";
 import { notifyTelegram } from "./pipeline";
 import { pricingInputs, reprice } from "./pricing";
@@ -113,7 +114,7 @@ export async function fetchListingPrice(product: Pick<ProductRow, "url" | "marke
       const u = new URL(product.url);
       u.search = "";
       u.hash = "";
-      const res = await fetch(`${u.toString().replace(/\/$/, "")}.json`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(12_000) });
+      const res = await fetchPublic(`${u.toString().replace(/\/$/, "")}.json`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(12_000) });
       if (res.ok) {
         const parsed = priceFromShopifyJson(await res.json());
         if (parsed) return parsed;

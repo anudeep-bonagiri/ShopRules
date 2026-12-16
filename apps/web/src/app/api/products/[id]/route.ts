@@ -7,10 +7,10 @@ import { reseedProductRules } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const product = await getProduct(account.id, params.id);
+    const product = await getProduct(account.id, (await params).id);
     if (!product) throw new ApiError(404, "Product not found");
     const [rules, alerts, price_history, skills] = await Promise.all([
       listRules(product.id, account.id),
@@ -27,10 +27,10 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 // Seller-set fields: price_override, unit_cost, dutiable_share, units_per_week,
 // origin_country, hts_heading (catalog), hts_detail, for_children, materials.
 // Send null to clear a field and fall back to the workspace default.
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const product = await getProduct(account.id, params.id);
+    const product = await getProduct(account.id, (await params).id);
     if (!product) throw new ApiError(404, "Product not found");
     const body = await readJson<unknown>(req);
     const { patch, errors } = sanitizeOverrides(body);
@@ -63,10 +63,10 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const product = await getProduct(account.id, params.id);
+    const product = await getProduct(account.id, (await params).id);
     if (!product) throw new ApiError(404, "Product not found");
     await deleteProduct(account.id, product.id);
     return json({ ok: true });
