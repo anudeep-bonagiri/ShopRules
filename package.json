@@ -27,5 +27,10 @@
     "facts": "scripts/full_run.sh",
     "demo:up": "scripts/demo_up.sh",
     "rehearse": "scripts/rehearse.sh"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.35"
+    }
   }
 }

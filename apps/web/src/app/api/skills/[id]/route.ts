@@ -4,10 +4,11 @@ import { deleteSkill, listSkills, updateSkill } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 // Standing instructions written from dismissals: edit the text or delete one.
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const skill = (await listSkills(account.id)).find((s) => s.id === params.id);
+    const { id } = await params;
+    const skill = (await listSkills(account.id)).find((s) => s.id === id);
     if (!skill) throw new ApiError(404, "Instruction not found");
     const body = await readJson<{ text?: unknown; scope?: unknown }>(req);
     const patch: { text?: string; scope?: string } = {};
@@ -27,10 +28,11 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const skill = (await listSkills(account.id)).find((s) => s.id === params.id);
+    const { id } = await params;
+    const skill = (await listSkills(account.id)).find((s) => s.id === id);
     if (!skill) throw new ApiError(404, "Instruction not found");
     await deleteSkill(account.id, skill.id);
     return json({ ok: true });

@@ -9,10 +9,10 @@ export const maxDuration = 120;
 // elapsed). Pass a run_id and poll GET /api/runs/[run_id] every 2 s for live
 // progress while this request is still in flight; the final result comes back
 // here. force skips the source-hash dedupe and should stay off in normal use.
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const account = await currentAccount();
-    const product = await getProduct(account.id, params.id);
+    const product = await getProduct(account.id, (await params).id);
     if (!product) throw new ApiError(404, "Product not found");
     const body = await readJson<{ scope?: unknown; force?: boolean; max_rules?: number; run_id?: string }>(req);
     if (body.scope !== undefined && !isCheckScope(body.scope)) throw new ApiError(400, "scope must be one of due, all, tariff, safety, tax, policy");

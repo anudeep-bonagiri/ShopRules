@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { fetchPublic } from "./safe-fetch";
 import { ApiError } from "./account";
 import {
   alertExistsForRuleHash,
@@ -501,7 +502,7 @@ async function readShopifyJson(url: string): Promise<ShopifyJsonProduct | null> 
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 5000);
   try {
-    const res = await fetch(jsonUrl, { headers: { accept: "application/json", "user-agent": "Mozilla/5.0 ShopRules/1.0" }, signal: ctl.signal, redirect: "follow" });
+    const res = await fetchPublic(jsonUrl, { headers: { accept: "application/json", "user-agent": "Mozilla/5.0 ShopRules/1.0" }, signal: ctl.signal });
     if (!res.ok || !/json/i.test(res.headers.get("content-type") ?? "")) return null;
     return parseShopifyJson(await res.json());
   } catch {
